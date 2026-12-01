@@ -11,26 +11,26 @@ fn id_frequency(input: &str) -> Vec<(u32, u32)> {
         *frequency = frequency.saturating_add(1);
     });
     let mut id_frequency: Vec<_> = id_frequency.into_iter().collect();
-    id_frequency.sort_by_key(|(_,a)| *a);
+    id_frequency.sort_by_key(|(_, a)| *a);
     id_frequency
+}
+
+fn chunk_product(chunk: &[(u32, u32); 3]) -> u32 {
+    chunk.map(|(n, _)| n).iter().product()
 }
 
 #[must_use]
 pub fn part_one(input: &str) -> u32 {
     id_frequency(input)
         .last_chunk::<3>()
-        .map_or_default(|chunk| chunk.map(|(n,_)| n))
-        .iter()
-        .product()
+        .map_or_default(chunk_product)
 }
 
 #[must_use]
 pub fn part_two(input: &str) -> u32 {
     id_frequency(input)
         .first_chunk::<3>()
-        .map_or_default(|chunk| chunk.map(|(n,_)| n))
-        .iter()
-        .product()
+        .map_or_default(chunk_product)
 }
 
 fn main() {
