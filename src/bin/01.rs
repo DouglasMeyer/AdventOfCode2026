@@ -1,6 +1,10 @@
 use std::collections::HashMap;
 
-fn id_frequency(ids: impl Iterator<Item=u32>) -> Vec<(u32, u32)> {
+fn id_frequency(input: &str) -> Vec<(u32, u32)> {
+    let ids = input
+        .lines()
+        .filter_map(|line| line.trim().parse::<u32>().ok());
+
     let mut id_frequency = HashMap::new();
     ids.for_each(|id| {
         let frequency = id_frequency.entry(id).or_insert(0u32);
@@ -13,10 +17,7 @@ fn id_frequency(ids: impl Iterator<Item=u32>) -> Vec<(u32, u32)> {
 
 #[must_use]
 pub fn part_one(input: &str) -> u32 {
-    let ids = input
-        .lines()
-        .filter_map(|line| line.trim().parse::<u32>().ok());
-    id_frequency(ids)
+    id_frequency(input)
         .last_chunk::<3>()
         .map_or_default(|chunk| chunk.map(|(n,_)| n))
         .iter()
@@ -25,10 +26,7 @@ pub fn part_one(input: &str) -> u32 {
 
 #[must_use]
 pub fn part_two(input: &str) -> u32 {
-    let ids = input
-        .lines()
-        .filter_map(|line| line.trim().parse::<u32>().ok());
-    id_frequency(ids)
+    id_frequency(input)
         .first_chunk::<3>()
         .map_or_default(|chunk| chunk.map(|(n,_)| n))
         .iter()
