@@ -25,7 +25,25 @@ pub fn part_one(input: &str) -> u32 {
 
 #[must_use]
 pub fn part_two(input: &str) -> u32 {
-    part_one(input)
+    let mut waypoint_order = WAYPOINTS.clone();
+    waypoint_order.rotate_left(1);
+    waypoint_order.reverse();
+    let chars = input.trim().chars();
+    let mut chars: Vec<char> = chars.into_iter().collect();
+    chars.sort_by(|a, b| {
+        waypoint_order
+            .iter()
+            .position(|x| x == a)
+            .unwrap_or_default()
+            .cmp(
+                &waypoint_order
+                    .iter()
+                    .position(|x| x == b)
+                    .unwrap_or_default(),
+            )
+    });
+    let input: String = chars.iter().collect();
+    part_one(&input)
 }
 
 fn main() {
@@ -43,5 +61,12 @@ mod tests {
         assert_eq!(part_one("roygbv"), 11);
         assert_eq!(part_one("vbgyor"), 30);
         assert_eq!(part_one("vvvvvv"), 35);
+    }
+
+    #[test]
+    fn test_part_two() {
+        assert_eq!(part_two("vrvbvg"), 33);
+        assert_eq!(part_two("groovyyoyo"), 55);
+        assert_eq!(part_two("roygbvroygbvroygbv"), 103);
     }
 }
