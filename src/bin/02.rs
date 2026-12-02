@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
 #[must_use]
@@ -28,20 +30,13 @@ pub fn part_two(input: &str) -> u32 {
     let mut waypoint_order = WAYPOINTS.clone();
     waypoint_order.rotate_left(1);
     waypoint_order.reverse();
+    let mut order = HashMap::new();
+    for (i, char) in waypoint_order.iter().enumerate() {
+        order.insert(char, i);
+    }
     let chars = input.trim().chars();
     let mut chars: Vec<char> = chars.into_iter().collect();
-    chars.sort_by(|a, b| {
-        waypoint_order
-            .iter()
-            .position(|x| x == a)
-            .unwrap_or_default()
-            .cmp(
-                &waypoint_order
-                    .iter()
-                    .position(|x| x == b)
-                    .unwrap_or_default(),
-            )
-    });
+    chars.sort_by(|a, b| order.get(a).cmp(&order.get(b)));
     let input: String = chars.iter().collect();
     part_one(&input)
 }
