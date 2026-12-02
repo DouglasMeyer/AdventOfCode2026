@@ -1,10 +1,4 @@
-{
-  pkgs,
-  lib,
-  config,
-  inputs,
-  ...
-}:
+{ pkgs, config, ... }:
 
 {
   packages = with pkgs; [
@@ -20,31 +14,58 @@
   languages.rust = {
     enable = true;
     channel = "nightly";
-    components = [ "rustc" "cargo" "clippy" "rustfmt" "rust-analyzer" ];
-  };
-  treefmt = {
-    enable = true;
-    config.programs.rustfmt.enable = true;
+    # version = "2026-11-30";
+    components = [
+      "rustc"
+      "cargo"
+      "clippy"
+      "rustfmt"
+      "rust-analyzer"
+    ];
   };
 
-  scripts.watcher = {
-    exec = ''
-      watchexec -c -e rs \
-      "cargo clippy && cargo nextest run"
-    '';
-    packages = [ pkgs.watchexec ];
-    description = "Rebuilds and runs app with supressed warnings";
+  treefmt = {
+    enable = true;
+    config = {
+      programs = {
+        rustfmt = {
+          enable = true;
+          package = config.languages.rust.toolchain.rustfmt;
+        };
+        nixfmt.enable = true;
+      };
+      settings.global.excludes = [
+        ".devenv/**"
+        ".direnv/**"
+        "target/**"
+      ];
+    };
   };
 
   git-hooks.hooks = {
-    rustfmt.enable = true;
+    treefmt.enable = true;
     clippy.enable = true;
   };
 
-  enterShell = ''
-    echo "Crates ready to update with 'cargo update'";
-    cargo update -n
-    echo "---"
-    aoc calendar
-  '';
+  scripts = {
+    watcher = {
+      exec = ''
+        watchexec -c -e rs,toml \
+          "cargo clippy --all-targets && cargo nextest run"
+      '';
+      packages = [ pkgs.watchexec ];
+      description = "Run clippy and tests on Rust/TOML changes";
+    };
+
+    fetch = {
+      exec = ''
+        day="''${1:?usage: fetch DAY}"
+        mkdir -p inputs puzzles
+        aoc download -d "$day" -i "inputs/$day" -p "puzzles/$day.md" --overwrite
+      '';
+      description = "Download input and puzzle for a day";
+    };
+  };
+
+  enterTest = "cargo nextest run";
 }

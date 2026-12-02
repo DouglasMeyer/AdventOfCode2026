@@ -69,11 +69,11 @@ mod tests {
 
     #[test]
     fn test_part_one() {
-        assert_eq!(part_one(EXAMPLE), 186276);
+        assert_eq!(part_one(EXAMPLE), 186_276);
     }
 
     #[test]
     fn test_part_two() {
-        assert_eq!(part_two(EXAMPLE), 193050);
+        assert_eq!(part_two(EXAMPLE), 193_050);
     }
 }
